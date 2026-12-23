@@ -65,7 +65,8 @@ cd tp6-graphx-spark
 2. Répondre **Trust Project**.
 3. IntelliJ détecte Maven et télécharge les dépendances : la barre en bas affiche la progression. La première fois, Spark pèse environ **300 Mo**, donc compte quelques minutes.
    Si rien ne se passe : clic droit sur `pom.xml → Maven → Sync Project` (ou `Reload Project`).
-4. Choisir le JDK 17 : `File → Project Structure → Project → SDK → 17`.
+4. Choisir le JDK 17 : `File → Project Structure → Project → SDK → 17`. **Indispensable** : avec un JDK plus récent (21, 25…), la compilation échoue.
+   Vérifier aussi que Maven l'utilise : `Settings → Build, Execution, Deployment → Build Tools → Maven → Runner → JRE` = `Use Project JDK`.
    S'il n'est pas dans la liste : `Add SDK → JDK…` et pointer le dossier d'installation, par exemple `C:\Program Files\Java\jdk-17`.
 5. Si IntelliJ affiche « No Scala SDK in module », cliquer sur `Setup Scala SDK` et choisir **2.13.8**. En général, Maven s'en charge seul.
 
@@ -161,6 +162,8 @@ Remplacer `Books` par `App` pour la partie 2. Un dossier contenant les CSV peut 
 | `NoSuchMethodError` / `ClassNotFoundException scala...` | version de Scala différente de `_2.13` | garder `scala.version` 2.13.x dans `pom.xml` |
 | `NoClassDefFoundError: org/apache/spark/...` | `<scope>provided</scope>` sur Spark | retirer `provided` des dépendances Spark |
 | `SLF4J: Defaulting to no-operation (NOP) logger`, plus aucun message de Spark | Maven retient `slf4j-api` 1.7.36 | déjà corrigé dans `pom.xml` (dépendance `slf4j-api` 2.0.7) |
+| `maven-scala-plugin:2.15.0:compile ... ExecuteException: Process exited with an error: 1`, et plus haut `scala.reflect.internal.FatalError ... ClassfileParser` | Maven tourne avec un JDK trop récent (21, 25…) : Scala 2.13.8 ne sait pas lire ses classes | `File → Project Structure → Project → SDK = 17`, **et** `Settings → Build, Execution, Deployment → Build Tools → Maven → Runner → JRE = Use Project JDK` (ou 17), puis `Maven → Reload Project` |
+| `Rule 0: requireJavaVersion failed` / « Ce projet doit etre compile avec le JDK 17 » | même cause, détectée par le `pom.xml` | même solution |
 | `Unsupported class file major version` | Java trop récent | utiliser le JDK 17 |
 | Code Scala en rouge dans l'éditeur | plugin ou SDK Scala manquant | installer le plugin Scala, puis `Maven → Reload Project` |
 | Accents mal affichés (`Ar�tes`) dans un terminal Windows | encodage de la console | sans conséquence ; la console d'IntelliJ les affiche bien |

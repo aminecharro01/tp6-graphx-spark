@@ -50,6 +50,29 @@
   <build>
     <sourceDirectory>src/main/scala</sourceDirectory>
     <plugins>
+      <!-- Arrête le build avec un message clair si Maven ne tourne pas sous Java 17 :
+           Scala 2.13.8 ne sait pas lire les classes de Java 21+ (FatalError ClassfileParser) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.4.1</version>
+        <executions>
+          <execution>
+            <id>java-17</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[17,18)</version>
+                  <message>Ce projet doit etre compile avec le JDK 17 (Spark 3.5.0 / Scala 2.13.8). Dans IntelliJ : File > Project Structure > SDK = 17, et Settings > Build Tools > Maven > Runner > JRE = Use Project JDK.</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.scala-tools</groupId>
         <artifactId>maven-scala-plugin</artifactId>
